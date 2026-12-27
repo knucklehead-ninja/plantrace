@@ -1,5 +1,5 @@
 // Cache app assets only. No document, project, arbitrary URL, or cross-origin caching.
-const CACHE = 'plantrace-secure-2.1-20261227';
+const CACHE = 'plantrace-secure-2.2-20261227';
 const LEGACY = 'plantrace-v2-20261217-1';
 const ASSETS = ['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const scope = self.registration.scope;

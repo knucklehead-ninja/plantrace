@@ -1,4 +1,4 @@
-PLANTRACE 2.1 SECURE — Deployment and handling guide
+PLANTRACE 2.2 DRAFT & SECURE — Deployment and handling guide
 ===================================================
 
 IMPORTANT: Do not use confidential client data until your employer or the
@@ -15,7 +15,7 @@ INSTALL / UPDATE
    included icons. Only these app files belong in the public repository.
 3. Wait for the HTTPS deployment. Open the app in Safari while online.
    Close and reopen any old installed icon (twice if needed for the service
-   worker update). Ensure the title says PlanTrace 2.1 Secure and status says
+   worker update). Ensure the title says PlanTrace 2.2 and status says
    Offline ready • encrypted saves. Avoid clearing site data until you have
    recovered/backed up any legacy device copy.
 4. Test opening a non-sensitive PDF, placing a mark, saving an encrypted backup
@@ -26,8 +26,8 @@ INSTALL / UPDATE
 
 SECURE FILE WORKFLOW
 - Open file reads the selected file on the device. There is no document upload
-  endpoint, remote storage, sync, telemetry or remote PDF processing in this app.
-- Encrypted backup exports a generic .plantrace-secure file. Both original PDF
+  endpoint, built-in remote storage, automatic sync, telemetry or remote PDF processing in this app.
+- Save / share exports a generic .plantrace-secure file. Both original PDF
   bytes and editable marks, labels, and original filename are encrypted.
 - Save encrypted stores a single passphrase-protected recovery copy in IndexedDB.
   Open device copy prompts for its passphrase. The recovery slot is not a backup.
@@ -46,6 +46,44 @@ SECURE FILE WORKFLOW
   approved secure locations. Check device backup/sync settings.
 - Size limits: 64 MiB original PDF; 160 MiB encoded project. Large files can still
   exhaust mobile memory because rendering/encryption occur on the device.
+
+MEASURED DRAFTING
+- Select New plan. Enter a project name and drawing area dimensions in decimal
+  feet (12 feet 6 inches = 12.5 feet). Choose Blank grid or an optional rectangular
+  perimeter, and a light (default) or dark canvas.
+- Add room creates four independent walls using width, depth and starting X/Y
+  coordinates measured from the upper-left grid origin. Grid spacing is one foot.
+- Choose Wall and drag between two grid points, snapping to 3-inch increments.
+  Exact wall creates a wall from precise X/Y coordinates, including angled walls.
+- Select a wall: drag a handle to resize, drag the wall to move, choose Exact wall
+  to enter exact endpoints, or Delete wall to remove it. Undo restores edits.
+  Wall length is displayed in feet/inches, rounded to the nearest 1/8 inch.
+- Use the existing cable and markup tools on the draft, then Save / share.
+  The encrypted editable project preserves both the grid and every editable wall.
+- Measured drafting is available for new grid plans (1–200 ft per drawing
+  dimension). Imported PDFs can still be marked up but are not calibrated
+  for measured wall editing. This is not a professional CAD or code-checking tool.
+
+CROSS-DEVICE WORKFLOW (MANUAL FILE HANDOFF)
+1. Use the same updated HTTPS application on each device. Install the PWA using
+   Safari's Add to Home Screen on iPhone, or Chrome/Edge's install option where
+   available on Windows. A shortcut in the browser also works.
+2. Obtain an approved restricted-access OneDrive or SharePoint folder. Do not
+   place confidential plans or project files in a public GitHub repository.
+3. Open or create a project. Choose Save / share, enter and confirm a strong
+   passphrase as prompted, then Download or Share / Save to Files (if supported).
+4. On Windows, move the downloaded .plantrace-secure file to the synchronized
+   approved folder. On iPhone, save or move it using the Files app or approved
+   OneDrive/SharePoint app. File picker availability varies by MDM/browser.
+5. Let the cloud provider finish syncing the encrypted file. On the other device
+   use Open file, pick the shared encrypted file and enter the same passphrase.
+6. Save a new encrypted version when finished; keep one editor at a time and
+   clearly identify the latest version. No live co-editing, automatic sync,
+   account login, Graph integration, remote access control or conflict merging
+   is implemented in PlanTrace itself. Cloud permissions are managed separately.
+7. Before opening confidential plans, test this full workflow with a synthetic
+   sample, confirm folder permissions and employer approval, and verify a
+   round-trip between devices.
 
 SECURITY DESIGN AND LIMITATIONS
 - Web Crypto AES-256-GCM authenticated encryption, fresh random 16-byte salt and
@@ -66,9 +104,11 @@ SECURITY DESIGN AND LIMITATIONS
   a public static site private. No security audit or compliance certification.
 - Validation: syntax and CSP hash checked; actual encryption code exercised in
   Node Web Crypto for round-trip, distinct salts/IVs, wrong passphrase, tampering,
-  altered parameters and failure outside safe context. Browser runtime test
-  was blocked by unavailable Chromium executable. iOS offline, PDF export and
-  download behavior remain to be tested using a non-confidential sample.
+  altered parameters and failure outside safe context. Measured geometry, generated light/dark PDF grids, fractional dimensions, room
+  bounds, and encrypted wall round-trip also passed local tests. Browser runtime
+  testing was blocked by unavailable Chromium executable. Actual device behavior
+  (including iOS sharing, offline rendering, PDF export and downloads) remains
+  to be tested with a non-confidential sample.
 
 References: MDN AES-GCM parameters; OWASP Password Storage Cheat Sheet;
 GitHub Docs Creating a GitHub Pages site.
