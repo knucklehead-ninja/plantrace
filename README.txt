@@ -1,11 +1,74 @@
-PLANTRACE 2.0 — Mobile & Offline Edition
+PLANTRACE 2.1 SECURE — Deployment and handling guide
+===================================================
 
-Deploy the contents of this folder to an SD Tech-approved HTTPS static host. index.html must be served at the app URL; keep sw.js, manifest.webmanifest and both icons alongside it. Do not upload client PDFs or .plantrace projects to the host.
+IMPORTANT: Do not use confidential client data until your employer or the
+document owner approves the hosting and storage workflow, and you have tested
+this update on your actual devices. This is a local-file application, not a
+private file server or an authenticated multi-user portal.
 
-Local desktop test: open a terminal in this folder and run python -m http.server 8000, then visit http://localhost:8000. Localhost on the same device supports service workers; a plain HTTP LAN address on your iPhone generally does not.
+INSTALL / UPDATE
+1. Export or otherwise back up existing projects before replacing the app.
+   Old .plantrace files and device copies are not encrypted. Handle them as
+   confidential and keep them in authorized storage; do not put them on GitHub.
+2. In the repository root, replace index.html, sw.js, manifest.webmanifest
+   and README.txt. Keep the two icons, or replace them with the identical
+   included icons. Only these app files belong in the public repository.
+3. Wait for the HTTPS deployment. Open the app in Safari while online.
+   Close and reopen any old installed icon (twice if needed for the service
+   worker update). Ensure the title says PlanTrace 2.1 Secure and status says
+   Offline ready • encrypted saves. Avoid clearing site data until you have
+   recovered/backed up any legacy device copy.
+4. Test opening a non-sensitive PDF, placing a mark, saving an encrypted backup
+   and device copy, reopening each with the passphrase, and exporting a PDF.
+   Then turn airplane mode on and test reopening both encrypted copies.
+   Test both iPhone and Surface. Confirm the backup downloads to an approved
+   location. Do not proceed with client plans unless these tests pass.
 
-iPhone: visit the HTTPS URL in Safari while online. Wait for Offline app cached. Tap Share > Add to Home Screen > Open as Web App (if offered) > Add. Launch the icon online once and verify the offline status, then test in airplane mode.
+SECURE FILE WORKFLOW
+- Open file reads the selected file on the device. There is no document upload
+  endpoint, remote storage, sync, telemetry or remote PDF processing in this app.
+- Encrypted backup exports a generic .plantrace-secure file. Both original PDF
+  bytes and editable marks, labels, and original filename are encrypted.
+- Save encrypted stores a single passphrase-protected recovery copy in IndexedDB.
+  Open device copy prompts for its passphrase. The recovery slot is not a backup.
+- Use a unique passphrase of at least 12 characters (several random words are
+  better) and retain it in an approved password manager. No password recovery.
+- Existing plaintext .plantrace backups remain readable after confirmation.
+  Open a legacy device copy, confirm it is your project, save an encrypted backup,
+  test reopening, then use Save encrypted to replace the old recovery copy.
+  Erase device copy removes the current recovery record, not any downloaded or
+  original files; deletion is not a forensic secure wipe.
+- Close plan reloads the workspace, removing the open document from the visible
+  editor. It is not an operating system lock or guaranteed memory erasure.
+- Export PDF still creates an ordinary marked PDF, which may be unencrypted.
+  It asks for confirmation. It does not redact contents or guarantee flattening
+  or removal of embedded metadata. Keep the original and exported files in
+  approved secure locations. Check device backup/sync settings.
+- Size limits: 64 MiB original PDF; 160 MiB encoded project. Large files can still
+  exhaust mobile memory because rendering/encryption occur on the device.
 
-Open file imports PDF or an existing .plantrace. Save on device stores one explicit recovery copy in IndexedDB, Open device copy restores it. Save project exports an editable backup and Export PDF creates a marked PDF. Device storage is browser/origin-specific and may be cleared by iOS; always export backups. No automatic device synchronization or uploads.
+SECURITY DESIGN AND LIMITATIONS
+- Web Crypto AES-256-GCM authenticated encryption, fresh random 16-byte salt and
+  12-byte IV per save, PBKDF2-HMAC-SHA-256 at 600,000 iterations and 128-bit tag.
+  The file contains scheme metadata, salt, IV and ciphertext, not the passphrase.
+  No secret key or plaintext recovery data is persisted by the new save paths.
+- The hosted app bundles PDF rendering assets; CSP hashes the executable inline
+  module and restricts page connections to blob/data, scripts to the approved
+  module and blob/WASM execution, and disallows form submission and objects.
+  Service worker caches only named app assets. Documents aren't cached by it.
+- This does not protect against an unlocked device/session, malicious browser
+  extensions, vulnerabilities, compromised hosting/repo or malicious future
+  updates, device backups, shared origin scripts, or exported plaintext files.
+  Enable device encryption and screen lock, MFA on GitHub, and limit repository
+  write access. Use a dedicated employer-approved HTTPS origin and access
+  controls for confidential work; GitHub Pages is publicly accessible.
+- No server login is implemented. Adding client-side login alone would not make
+  a public static site private. No security audit or compliance certification.
+- Validation: syntax and CSP hash checked; actual encryption code exercised in
+  Node Web Crypto for round-trip, distinct salts/IVs, wrong passphrase, tampering,
+  altered parameters and failure outside safe context. Browser runtime test
+  was blocked by unavailable Chromium executable. iOS offline, PDF export and
+  download behavior remain to be tested using a non-confidential sample.
 
-The original PlanTrace PDF engine and markup tools are retained. This build is not yet hosted and has not been tested on actual iOS hardware.
+References: MDN AES-GCM parameters; OWASP Password Storage Cheat Sheet;
+GitHub Docs Creating a GitHub Pages site.
