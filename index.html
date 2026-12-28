@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-OjAgI1dv0VoTfIOjN35HDBK7Eitu+9etpcz2a1P/uCs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src blob: data:; connect-src blob: data:; worker-src 'self' blob:; manifest-src 'self';">
-<title>PlanTrace 2.2 | ACCRA Tech Solutions</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-Rbc+ZREyQrqAgUOWwP0KFL6qWHd7oAXLf8UN+sbDcjg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src blob: data:; connect-src blob: data:; worker-src 'self' blob:; manifest-src 'self';">
+<title>PlanTrace 2.3 | ACCRA Tech Solutions</title>
 <meta name="theme-color" content="#10212d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -97,6 +97,10 @@ canvas { display: block; width: 100%; height: 100% }
 .empty p { font-size: 14px; color: #bacbd3; line-height: 1.5; max-width: 315px }
 .empty small { font-size: 12px; color: var(--muted) }
 .statusbar { display: flex; align-items: center; gap: 8px; min-height: 39px; background: var(--panel); border-top: 1px solid var(--border); padding: 4px 11px; color: var(--muted); font-size: 12px }
+#hover-label{position:fixed;z-index:1000;pointer-events:none;width:max-content;max-width:min(280px,85vw);padding:7px 10px;font:600 13px/1.35 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;color:#eef6fb;background:#132d3b;border:1px solid #588191;border-radius:6px;box-shadow:0 3px 12px #0005}
+#snap-route[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#labels-mode{width:100%;margin-top:8px}
+#junction-info{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.35}
 .statusbar button { min-height: 30px; padding: 0 8px; font-size: 12px }
 #mark-count { margin-left: auto; text-align: right; flex: none }
 .inspector { overflow: auto; border-left: 1px solid var(--border); background: var(--panel) }
@@ -194,7 +198,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>PlanTrace 2.2</strong><small>ACCRA TECH SOLUTIONS</small></div></div>
+  <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>PlanTrace 2.3</strong><small>ACCRA TECH SOLUTIONS</small></div></div>
   <div class="file-meta"><strong id="file-name">No floor plan open</strong><span id="file-state">Local workspace</span></div>
   <div class="top-actions">
     <button id="new-plan" data-leading="plus">New plan</button><button id="open" data-leading="folder">Open file</button>
@@ -280,6 +284,9 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
           <label id="size-field">Label size<select id="label-size"><option value="8">Small</option><option value="12" selected>Medium</option><option value="18">Large</option><option value="24">Extra large</option></select></label>
         </div>
       </div>
+      <button id="labels-mode" aria-pressed="false" title="Toggle all object labels">Labels: hover / tap</button>
+      <button id="snap-route" aria-pressed="true" hidden title="Snap route ends to existing cables">Junction snap: on</button>
+      <p id="junction-info" hidden></p>
       <div id="placed-legend-settings" hidden>
         <label>Legend title<input id="legend-title" type="text" maxlength="35"></label>
         <label>Legend size<select id="legend-size"><option value="0.65">Compact</option><option value="1">Standard</option><option value="1.5">Large</option><option value="2">Extra large</option></select></label>
@@ -293,11 +300,18 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
     </section>
   </aside>
 </main>
+<div id="hover-label" role="tooltip" hidden></div>
+<dialog id="export-choice">
+  <h2>Export marked PDF</h2>
+  <p>Choose whether to include object labels. Both options keep cable lines, junctions, symbols, walls, standalone text and legends. The PDF may be unencrypted; save it only in an authorized location. This is not redaction.</p>
+  <div class="dialog-buttons"><button id="export-cancel">Cancel</button><button id="export-labeled">Include labels</button><button id="export-clean" class="primary">Clean PDF</button></div>
+</dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="controls-dialog">
   <header><h2>PlanTrace controls</h2><button id="close-help" data-icon="close" aria-label="Close help"></button></header>
   <dl>
-    <dt>Route</dt><dd>Tap each bend. Use Finish route or Enter to commit. Esc cancels.</dd>
+    <dt>Route junctions</dt><dd>With Cable route and Junction snap on, click close to an existing route to start or end on its centerline. A ring previews the snap. Click the bends, then Finish route or Enter. Select an existing route and drag its first or last handle onto another route to connect it. Drag a connected handle away to detach; connections track edits to the parent. A crossing alone is not a junction.</dd>
+    <dt>Object labels</dt><dd>Hover over a symbol, cable or shape (tap with Select on touchscreens) to reveal its label. Standalone text, dimensions and legends stay visible. Labels: hover / tap toggles all labels if desired. PDF export offers both clean and labeled versions.</dd>
     <dt>Shapes and freehand</dt><dd>Drag on the sheet with a mouse, pen, or touch.</dd>
     <dt>Move and edit</dt><dd>Use Select, then drag the mark or its handles. Change its category, label, or size in the sidebar.</dd>
     <dt>Pan and zoom</dt><dd>Use Pan or hold Space and drag. Pinch on a touchscreen or use Ctrl and the mouse wheel to zoom.</dd>
@@ -1153,7 +1167,7 @@ function drawLegend(context, mark, categories, unit, viewport) {
   context.restore();
 }
 
-function drawMark(context, mark, categories, unit, viewport) {
+function drawMark(context, mark, categories, unit, viewport, showLabels = true) {
   if (mark.kind === 'wall') {
     const [a,b]=mark.points;
     context.save();context.beginPath();context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);
@@ -1204,7 +1218,7 @@ function drawMark(context, mark, categories, unit, viewport) {
   } else if (mark.kind !== 'text') {
     drawSymbol(context, mark.kind, start.x, start.y, mark.size * unit / 12, category.color);
   }
-  if (mark.label) {
+  if (mark.label && (showLabels || mark.kind === 'text')) {
     const { x, y, w, h } = labelBox(context, mark, unit, viewport);
     context.fillStyle = 'rgba(255,255,255,.98)';
     context.beginPath();
@@ -1219,7 +1233,8 @@ function hitMark(context, mark, point, unit, viewport, categories, slop) {
   const a = mark.points[0], b = mark.points.at(-1);
   if (mark.kind === 'legend') return inside(point, legendBox(context, mark, categories, unit, viewport), slop / 2);
   if(mark.kind==='wall') return segmentDistance(point,a,b)<=slop+4;
-  if (mark.label && inside(point, labelBox(context, mark, unit, viewport), slop / 2)) return true;
+  // Hidden or transient labels must never intercept real geometry.
+  if (mark.kind === 'text') return inside(point, labelBox(context, mark, unit, viewport), slop / 2);
   if (mark.kind === 'box' || mark.kind === 'circle') {
     const rect = bounds(a, b);
     const tolerance = slop + mark.width * unit / 2;
@@ -1315,9 +1330,9 @@ for (const [group, tools] of Object.entries(groups)) {
 }
 
 const instructions = {
-  select: 'Select a mark to move it, edit its properties, or drag its handles.',
+  select: 'Hover for labels; tap on touch. Select and drag cable end handles to join routes.',
   pan: 'Drag to pan. Pinch or use Ctrl + wheel to zoom.',
-  route: 'Tap each bend and choose Finish route when the run is complete.',
+  route: 'Tap bends; snap the first or last point to a cable. Finish route to commit.',
   ink: 'Drag with a pen, mouse, or finger to trace a freehand line.',
   box: 'Drag from one corner to the opposite corner.',
   circle: 'Drag to draw an ellipse.',
@@ -1338,7 +1353,7 @@ const app = {
   tool: 'select', category: 'trunk', selections: {}, draftLabel: '', width: 2.5, labelSize: 12,
   doc: null, loadingTask: null, source: null, filename: '', page: 1, pdfPage: null, viewport: null,
   previewReady: false,
-  scale: 1, fitMode: true, route: [], hoverPoint: null, selection: null, gesture: null,
+  scale: 1, fitMode: true, route: [], routeLinks: [], hoverPoint: null, snapPreview: null, snapEnabled: true, showLabels: false, selection: null, gesture: null,
   busy: false, undo: [], redo: [], revision: 0, saved: 0, counter: 0,
 };
 let renderTask, renderTimer, statusTimer, resizeFrame, pageRequest = 0, space = false;
@@ -1368,6 +1383,104 @@ function notify(message, error = false) {
 
 const marks = () => app.project.pages[app.page] || [];
 const selected = () => marks().find(mark => mark.id === app.selection);
+const endKeys = ['start', 'end'];
+const endpointIndex = (route,key) => key==='start'?0:route.points.length-1;
+function projectToSegment(point,a,b) {
+  const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
+  if (!len) return null;
+  const t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/len,0,1);
+  return {t,point:{x:a.x+t*dx,y:a.y+t*dy}};
+}
+function routeMap(page){return new Map(page.filter(m=>m.kind==='route').map(m=>[m.id,m]));}
+function linkPoint(target,link){
+  const a=target.points[link.segment],b=target.points[link.segment+1];
+  return {x:a.x+(b.x-a.x)*link.t,y:a.y+(b.y-a.y)*link.t};
+}
+function setLink(route,key,link){
+  if(link) (route.joins||={})[key]=link;
+  else if(route.joins){delete route.joins[key];if(!Object.keys(route.joins).length)delete route.joins;}
+}
+function dependsOn(routes,from,id){
+  const pending=[from],seen=new Set();
+  while(pending.length){
+    const item=pending.pop();
+    if(item===id)return true;
+    if(seen.has(item))continue;seen.add(item);
+    const route=routes.get(item);
+    for(const k of endKeys)if(route?.joins?.[k])pending.push(route.joins[k].target);
+  }
+  return false;
+}
+// Resolve parent routes before dependent branches without recursive traversal.
+function resolveJunctions(page){
+  const routes=routeMap(page),pending=new Map(),children=new Map(),queue=[];
+  for(const route of routes.values()){
+    const parents=new Set();
+    for(const key of endKeys){
+      const link=route.joins?.[key];if(!link)continue;
+      const parent=routes.get(link.target);
+      if(!parent||parent===route||!Number.isInteger(link.segment)||link.segment<0||link.segment>=parent.points.length-1||!Number.isFinite(link.t)||link.t<0||link.t>1) throw new Error('Invalid cable junction.');
+      parents.add(parent.id);
+    }
+    pending.set(route.id,parents.size);
+    if(!parents.size)queue.push(route);
+    for(const parent of parents){if(!children.has(parent))children.set(parent,[]);children.get(parent).push(route);}
+  }
+  for(let i=0;i<queue.length;i++){
+    const route=queue[i];
+    for(const key of endKeys){const link=route.joins?.[key];if(link)route.points[endpointIndex(route,key)]=linkPoint(routes.get(link.target),link);}
+    for(const child of children.get(route.id)||[]){const count=pending.get(child.id)-1;pending.set(child.id,count);if(!count)queue.push(child);}
+  }
+  if(queue.length!==routes.size)throw new Error('Circular cable junctions are not supported.');
+}
+function findRouteSnap(point,scale,pointerType='mouse',exclude=null,page=marks()){
+  if(!app.snapEnabled)return null;
+  const routes=routeMap(page),limit=(pointerType==='touch'?20:12)/scale;
+  let best=null,bestDistance=limit;
+  for(const route of routes.values()){
+    if(route.id===exclude||(exclude&&dependsOn(routes,route.id,exclude)))continue;
+    for(let i=0;i<route.points.length-1;i++){
+      const candidate=projectToSegment(point,route.points[i],route.points[i+1]);if(!candidate)continue;
+      const d=distance(point,candidate.point);
+      if(d<bestDistance){bestDistance=d;best={point:candidate.point,link:{target:route.id,segment:i,t:candidate.t}};}
+    }
+  }
+  return best;
+}
+function drawJunctions(context,page,categories,unit,scale=null) {
+  const routes=routeMap(page);
+  for(const route of routes.values())for(const key of endKeys){
+    const link=route.joins?.[key],parent=link&&routes.get(link.target);
+    if(!parent)continue;
+    const p=route.points[endpointIndex(route,key)];
+    const color=categories.find(c=>c.id===parent.category)?.color||'#007b61';
+    const radius=scale?clamp(Math.max(route.width,parent.width)*unit*.72,2.7/scale,5/scale):Math.max(1.4*unit,Math.max(route.width,parent.width)*unit*.72);
+    context.save();context.setLineDash([]);context.beginPath();context.arc(p.x,p.y,radius,0,2*Math.PI);context.fillStyle=color;context.fill();context.lineWidth=scale?1.2/scale:.6*unit;context.strokeStyle='#fff';context.stroke();context.restore();
+  }
+}
+function clearTooltip(){const tip=$('hover-label');tip.hidden=true;tip.textContent='';}
+function showTooltip(mark,client){
+  clearTooltip();
+  if(app.showLabels||!mark?.label||mark.kind==='text'||!client)return;
+  const tip=$('hover-label');tip.textContent=mark.label;tip.hidden=false;
+  const frame=workspace.getBoundingClientRect(),r=tip.getBoundingClientRect();
+  const left=Math.max(frame.left+4,Math.min(client.x+15,frame.right-r.width-5));
+  let top=client.y+18;if(top+r.height>frame.bottom-4)top=client.y-r.height-12;
+  tip.style.left=left+'px';tip.style.top=Math.max(frame.top+4,top)+'px';
+}
+function markAt(point,slop){
+  const page=marks(),unit=markUnit(app.viewport);
+  // Prefer symbols and shape marks over underlying routes at congested junctions.
+  const test=m=>hitMark(inkContext,m,point,unit,app.viewport,app.project.categories,slop);
+  const ordered=[...page].reverse();
+  return ordered.find(m=>['endpoint','rack','text','legend'].includes(m.kind)&&test(m))||ordered.find(test);
+}
+function updateHover(event){
+  if(!app.previewReady||app.busy||app.showLabels||app.tool!=='select'||event.pointerType==='touch'||document.elementFromPoint(event.clientX,event.clientY)!==overlay){clearTooltip();return;}
+  showTooltip(markAt(onPage(screenPoint(event)),7/app.scale),{x:event.clientX,y:event.clientY});
+}
+function clearRoutePreview(){app.route=[];app.routeLinks=[];app.hoverPoint=null;app.snapPreview=null;}
+
 const baseScale = () => Math.min(
   Math.max(40, workspace.clientWidth - 56) / app.viewport.width,
   Math.max(40, workspace.clientHeight - 56) / app.viewport.height,
@@ -1394,7 +1507,7 @@ function history(undoing) {
   const source = undoing ? app.undo : app.redo;
   if (!source.length || app.busy) return;
   cancelGesture();
-  app.route = [];
+  clearRoutePreview();
   (undoing ? app.redo : app.undo).push(copyState());
   const entry = source.pop();
   app.project = entry.project;
@@ -1423,6 +1536,16 @@ function syncSettings() {
   $('line-width').value = current?.width || app.width;
   $('label-size').value = current?.size || app.labelSize;
   $('width-field').hidden = supported && !pathTypes.has(kind);
+  $('snap-route').hidden=kind!=='route';
+  $('snap-route').disabled=app.busy||!app.viewport;
+  $('snap-route').setAttribute('aria-pressed',String(app.snapEnabled));
+  $('snap-route').textContent='Junction snap: '+(app.snapEnabled?'on':'off');
+  $('labels-mode').disabled=app.busy||!app.viewport;
+  $('labels-mode').setAttribute('aria-pressed',String(app.showLabels));
+  $('labels-mode').textContent=app.showLabels?'Labels: all visible':'Labels: hover / tap';
+  const count=current?.kind==='route'?endKeys.filter(k=>current.joins?.[k]).length:0;
+  $('junction-info').hidden=kind!=='route';
+  $('junction-info').textContent=current?count+' connected end'+(count===1?'':'s')+' · Drag an end handle to connect or detach.':'Snap the first or last point to a cable.';
   $('line-width').disabled = $('label-size').disabled = !app.viewport || !supported || app.busy;
   document.querySelectorAll('.legend-row').forEach(row => row.classList.toggle('active', row.dataset.category === $('category').value && supported));
 }
@@ -1473,6 +1596,7 @@ function drawCategories() {
 }
 
 function sync(rebuild = false) {
+  clearTooltip();
   const ready = !!app.viewport;
   const enabled = ready && !app.busy;
   const drawing = enabled && app.previewReady;
@@ -1538,11 +1662,12 @@ function paint() {
   const unit = markUnit(view);
   inkContext.setTransform(overlay.width / view.width, 0, 0, overlay.height / view.height, 0, 0);
   inkContext.clearRect(0, 0, view.width, view.height);
-  for (const mark of marks()) drawMark(inkContext, mark, app.project.categories, unit, view);
-  if (app.gesture?.draft) drawMark(inkContext, app.gesture.draft, app.project.categories, unit, view);
+  for (const mark of marks()) drawMark(inkContext, mark, app.project.categories, unit, view, app.showLabels);
+  drawJunctions(inkContext,marks(),app.project.categories,unit,app.scale);
+  if (app.gesture?.draft) drawMark(inkContext, app.gesture.draft, app.project.categories, unit, view, app.showLabels);
   if (app.route.length) {
     const points = app.hoverPoint ? [...app.route, app.hoverPoint] : app.route;
-    drawMark(inkContext, makeMark('route', points, false), app.project.categories, unit, view);
+    drawMark(inkContext, makeMark('route', points, false), app.project.categories, unit, view, false);
     inkContext.fillStyle = '#fff';
     inkContext.strokeStyle = '#007b61';
     inkContext.lineWidth = 1.5 / app.scale;
@@ -1555,6 +1680,8 @@ function paint() {
   }
   const mark = selected();
   if (mark) drawSelection(inkContext, mark, app.project.categories, unit, view, app.scale);
+  const p=app.snapPreview?.point;
+  if(p){inkContext.save();inkContext.beginPath();inkContext.arc(p.x,p.y,8/app.scale,0,2*Math.PI);inkContext.lineWidth=2/app.scale;inkContext.strokeStyle='#fff';inkContext.stroke();inkContext.beginPath();inkContext.arc(p.x,p.y,6/app.scale,0,2*Math.PI);inkContext.strokeStyle='#009d81';inkContext.stroke();inkContext.restore();}
 }
 
 function showSheetStatus(message, failed = false) {
@@ -1622,6 +1749,7 @@ function queuePdf() {
 }
 
 function changeScale(value, clientPoint, fitMode = false) {
+  clearTooltip();app.snapPreview=null;
   if (!app.viewport) return;
   const frame = workspace.getBoundingClientRect();
   const focus = clientPoint || { x: frame.left + frame.width / 2, y: frame.top + frame.height / 2 };
@@ -1639,9 +1767,8 @@ function changeScale(value, clientPoint, fitMode = false) {
 }
 
 function cancelGesture() {
-  if (app.gesture?.type === 'move' && app.gesture.original) {
-    app.gesture.mark.points = app.gesture.original;
-  }
+  if (app.gesture?.type === 'move' && app.gesture.previous) app.project = app.gesture.previous.project;
+  clearTooltip();app.snapPreview=null;
   app.gesture = null;
   app.hoverPoint = null;
 }
@@ -1661,7 +1788,7 @@ async function showPage(number) {
     app.pdfPage = page;
     app.viewport = page.getViewport({ scale: 1 });
     app.selection = null;
-    app.route = [];
+    clearRoutePreview();
     app.scale = baseScale();
     app.fitMode = true;
     renderOverlaySize();
@@ -1675,7 +1802,7 @@ async function showPage(number) {
 function setTool(tool) {
   if (!app.previewReady || app.busy || (tool==='wall'&&!app.project.draft)) return;
   cancelGesture();
-  app.route = [];
+  clearRoutePreview();
   app.tool = tool;
   app.category = app.selections[tool] || defaultStyle[tool] || app.category;
   if (!app.project.categories.some(category => category.id === app.category)) app.category = app.project.categories[0].id;
@@ -1692,10 +1819,12 @@ function makeMark(kind, points, durable = true) {
   return { ...mark, category: app.category, label: app.draftLabel.trim(), width: app.width, size: app.labelSize };
 }
 
-function addMark(kind, points) {
+function addMark(kind, points, joins=null) {
   const mark = makeMark(kind, points);
+  if(joins&&Object.keys(joins).length)mark.joins=joins;
   checkpoint();
   (app.project.pages[app.page] ||= []).push(mark);
+  if(kind==='route')resolveJunctions(marks());
   app.draftLabel = '';
   app.selection = mark.id;
   app.tool = 'select';
@@ -1704,17 +1833,22 @@ function addMark(kind, points) {
 
 function finishRoute() {
   if (app.route.length < 2 || app.busy) return;
-  const points = app.route;
-  app.route = [];
-  app.hoverPoint = null;
-  addMark('route', points);
+  const points = app.route,joins={};
+  if(app.routeLinks[0])joins.start=app.routeLinks[0];
+  if(app.routeLinks.at(-1))joins.end=app.routeLinks.at(-1);
+  if(!points.some(p=>distance(p,points[0])>.001)){notify('Add another distinct cable point.',true);return;}
+  clearRoutePreview();
+  addMark('route', points, joins);
+  if(Object.keys(joins).length)notify('Cable route connected at '+Object.keys(joins).length+' junction'+(Object.keys(joins).length===1?'':'s')+'.');
 }
 
 function removeSelected() {
   const index = marks().findIndex(mark => mark.id === app.selection);
   if (index < 0 || app.busy) return;
   edit(() => {
+    const removed=marks()[index].id;
     marks().splice(index, 1);
+    for(const route of marks())if(route.kind==='route')for(const key of endKeys)if(route.joins?.[key]?.target===removed)setLink(route,key,null);
     app.selection = null;
   });
   sync(true);
@@ -1732,6 +1866,7 @@ function onPage(point) {
 function startGesture(event) {
   if (!app.previewReady || app.busy || (event.button !== 0 && event.button !== 1)) return;
   if (event.pointerType === 'touch' && app.gesture?.pointerType === 'pen') return;
+  clearTooltip();app.snapPreview=null;
   const client = { x: event.clientX, y: event.clientY };
   if (event.pointerType === 'touch') {
     touches.set(event.pointerId, client);
@@ -1758,14 +1893,16 @@ function startGesture(event) {
     const slop = (event.pointerType === 'touch' ? 13 : 7) / app.scale;
     const current = selected();
     const handle = current ? handles(current).findIndex(vertex => distance(vertex, point) <= slop) : -1;
-    const top = handle >= 0 ? current : [...marks()].reverse().find(mark =>
-      hitMark(inkContext, mark, point, unit, app.viewport, app.project.categories, slop));
+    const top = handle >= 0 ? current : markAt(point,slop);
     app.selection = top?.id || null;
     if (top) {
       gesture.type = 'move';
       gesture.mark = top;
       gesture.handle = handle;
       gesture.original = structuredClone(top.points);
+      gesture.previous=copyState();
+      gesture.originalJoins=structuredClone(top.joins||{});
+      gesture.changed=false;
     }
     sync();
   } else if (shapeTypes.has(app.tool) || app.tool === 'ink') {
@@ -1793,9 +1930,13 @@ function moveGesture(event) {
   const point = onPage(screenPoint(event));
   const gesture = app.gesture;
   if (!gesture) {
-    if (app.tool === 'route' && app.route.length && event.pointerType !== 'touch' && event.target === overlay) {
-      app.hoverPoint = point;
+    if (app.tool === 'route' && event.pointerType !== 'touch' && event.target === overlay) {
+      app.snapPreview=findRouteSnap(point,app.scale,event.pointerType);
+      app.hoverPoint=app.route.length?(app.snapPreview?.point||point):null;
       paint();
+    } else {
+      if(app.snapPreview||app.hoverPoint){app.snapPreview=null;app.hoverPoint=null;paint();}
+      updateHover(event);
     }
     return;
   }
@@ -1811,6 +1952,13 @@ function moveGesture(event) {
   } else if (gesture.type === 'move') {
     const { original, handle, mark } = gesture;
     const dx = point.x - gesture.point.x, dy = point.y - gesture.point.y;
+    if(!gesture.changed&&distance(client,gesture.client)<3)return;
+    gesture.changed=true;app.snapPreview=null;
+    if(mark.kind==='route'){
+      mark.points=structuredClone(original);
+      delete mark.joins;
+      if(Object.keys(gesture.originalJoins).length)mark.joins=structuredClone(gesture.originalJoins);
+    }
     if (handle >= 0) mark.points[handle] = mark.kind==='wall'?snapDraftPoint(pointPlus(original[handle],dx,dy)):onPage(pointPlus(original[handle], dx, dy));
     else {
       const xs = original.map(item => item.x), ys = original.map(item => item.y);
@@ -1821,6 +1969,15 @@ function moveGesture(event) {
       const x = clamp(wall?Math.round(dx/(DRAFT_SCALE/4))*(DRAFT_SCALE/4):dx, origin-Math.min(...xs), maxX-Math.max(...xs));
       const y = clamp(wall?Math.round(dy/(DRAFT_SCALE/4))*(DRAFT_SCALE/4):dy, origin-Math.min(...ys), maxY-Math.max(...ys));
       mark.points = original.map(item => pointPlus(item, x, y));
+    }
+    if(mark.kind==='route'){
+      if(handle===0||handle===original.length-1){
+        const key=handle===0?'start':'end';
+        app.snapPreview=findRouteSnap(mark.points[handle],app.scale,event.pointerType,mark.id);
+        setLink(mark,key,app.snapPreview?.link);
+        if(app.snapPreview)mark.points[handle]=app.snapPreview.point;
+      }else if(handle<0){delete mark.joins;}
+      resolveJunctions(marks());
     }
     paint();
   }
@@ -1835,20 +1992,23 @@ function endGesture(event, cancelled = false) {
   moveGesture(event);
   app.gesture = null;
   const point = onPage(screenPoint(event));
-  if (gesture.type === 'move' && gesture.mark.points.some((vertex, i) => distance(vertex, gesture.original[i]) > .001)) {
-    if(gesture.mark.kind==='wall'&&distance(...gesture.mark.points)<.01){gesture.mark.points=gesture.original;sync();return;}
-    const updated = gesture.mark.points;
-    gesture.mark.points = gesture.original;
-    checkpoint();
-    gesture.mark.points = updated;
+  if (gesture.type === 'move' && gesture.changed) {
+    if(gesture.mark.kind==='wall'&&distance(...gesture.mark.points)<.01){app.project=gesture.previous.project;sync();return;}
+    if(gesture.mark.kind==='route'&&!gesture.mark.points.some(p=>distance(p,gesture.mark.points[0])>.001)){app.project=gesture.previous.project;app.snapPreview=null;sync();return;}
+    const changed=gesture.mark.points.some((vertex,i)=>distance(vertex,gesture.original[i])>.001)||JSON.stringify(gesture.mark.joins||{})!==JSON.stringify(gesture.originalJoins);
+    if(changed)checkpoint(gesture.previous);
+    else app.project=gesture.previous.project;
+    app.snapPreview=null;
   } else if (gesture.type === 'draw') {
     const points = gesture.draft.points;
     if (gesture.draft.kind==='wall'?distance(points[0],points[1])>=.01:points.some(vertex => distance(vertex, points[0]) * app.scale > 3)) addMark(gesture.draft.kind, points);
   } else if (gesture.type === 'route') {
-    if (app.route.length && distance(point, app.route.at(-1)) * app.scale < 2) return;
+    const snap=findRouteSnap(point,app.scale,event.pointerType);
+    const next=snap?.point||point;
+    if (app.route.length && distance(next, app.route.at(-1)) * app.scale < 2) return;
     if (app.route.length >= 12000) { finishRoute(); return; }
-    app.route.push(point);
-    app.hoverPoint = null;
+    app.route.push(next);app.routeLinks.push(snap?.link||null);
+    app.hoverPoint = null;app.snapPreview=snap;
   } else if (['endpoint', 'rack', 'text', 'legend'].includes(gesture.type)) {
     if (gesture.type === 'text' && !app.draftLabel.trim()) {
       notify('Enter label text in Markup settings.');
@@ -1857,6 +2017,10 @@ function endGesture(event, cancelled = false) {
     } else addMark(gesture.type, [point]);
   }
   sync();
+  if(gesture.type==='move'||gesture.type==='select'){
+    if(event.pointerType==='touch'&&!gesture.changed)showTooltip(selected(),{x:event.clientX,y:event.clientY});
+    else updateHover(event);
+  }
 }
 
 function decodeBase64(content) {
@@ -1985,8 +2149,17 @@ function readProject(data) {
       }
       if (!ids.has(mark.category) || typeof mark.label !== 'string' || mark.label.length > 80 ||
           !lineWidths.has(mark.width) || ![8, 12, 18, 24].includes(mark.size)) invalid();
-      return { id: mark.id, kind: mark.kind, points, category: mark.category, label: mark.label, width: mark.width, size: mark.size };
+      const result={ id: mark.id, kind: mark.kind, points, category: mark.category, label: mark.label, width: mark.width, size: mark.size };
+      if(mark.joins!==undefined){
+        if(mark.kind!=='route'||!mark.joins||typeof mark.joins!=='object'||Array.isArray(mark.joins)||Object.keys(mark.joins).some(k=>!endKeys.includes(k)))invalid();
+        for(const key of endKeys){const link=mark.joins[key];if(link===undefined)continue;
+          if(!link||typeof link.target!=='string'||!Number.isInteger(link.segment)||link.segment<0||!Number.isFinite(link.t)||link.t<0||link.t>1)invalid();
+          setLink(result,key,{target:link.target,segment:link.segment,t:link.t});
+        }
+      }
+      return result;
     });
+    resolveJunctions(pages[page]);
   }
   return { source: decodeBase64(data.pdf), filename: data.filename, project: { categories, pages, ...(draft?{draft}:{}) }, page: Number(data.page) || 1 };
 }
@@ -2052,7 +2225,7 @@ async function loadFile(file, preparedData=null) {
     Object.assign(app, {
       doc, loadingTask, source: data.source, filename: data.filename, project: data.project, page: number, pdfPage: page, viewport: view,
       undo: [], redo: [], revision: preparedData?1:0, saved: 0, counter: preparedData?1:0, tool: 'select', category: data.project.categories[0].id,
-      route: [], draftLabel: '', selection: null, selections: {}, fitMode: true,
+      route: [], routeLinks: [], snapPreview: null, draftLabel: '', selection: null, selections: {}, fitMode: true,
     });
     $('empty').hidden = true;
     $('sheet-space').hidden = false;
@@ -2097,10 +2270,23 @@ async function saveProject() {
   finally { app.busy=false; sync(true); }
 }
 
+function chooseExportLabels(){
+  clearTooltip();
+  const dlg=$('export-choice');
+  return new Promise(resolve=>{
+    const buttons=[['export-cancel',null],['export-labeled',true],['export-clean',false]];
+    const listeners=buttons.map(([id,value])=>[ $(id),()=>finish(value)]);
+    function cancel(e){e.preventDefault();finish(null);}
+    function finish(value){for(const [btn,fn] of listeners)btn.removeEventListener('click',fn);dlg.removeEventListener('cancel',cancel);dlg.close();resolve(value);}
+    for(const [btn,fn] of listeners)btn.addEventListener('click',fn);
+    dlg.addEventListener('cancel',cancel);dlg.showModal();
+  });
+}
 async function exportPdf() {
   if (!app.doc || app.busy) return;
   if (app.route.length) { notify('Finish or cancel the active route before exporting.', true); return; }
-  if (!confirm('Export an ordinary PDF? It may be unencrypted. Save or share it only in an authorized location. This export is not redaction.')) return;
+  const showLabels=await chooseExportLabels();
+  if(showLabels===null||app.busy)return;
   const storage = app.doc.annotationStorage;
   const keys = [];
   app.busy = true;
@@ -2122,7 +2308,8 @@ async function exportPdf() {
       const rotateToPdf = new DOMMatrix(flatView.transform).multiply(new DOMMatrix(screenView.transform).inverse());
       context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       context.transform(rotateToPdf.a, rotateToPdf.b, rotateToPdf.c, rotateToPdf.d, rotateToPdf.e, rotateToPdf.f);
-      for (const mark of pageMarks) drawMark(context, mark, app.project.categories, markUnit(screenView), screenView);
+      for (const mark of pageMarks) drawMark(context, mark, app.project.categories, markUnit(screenView), screenView,showLabels);
+      drawJunctions(context,pageMarks,app.project.categories,markUnit(screenView));
       const key = `pdfjs_internal_editor_plantrace_${number}`;
       const bitmap = await createImageBitmap(canvas);
       keys.push(key);
@@ -2312,8 +2499,10 @@ $('retry-render').addEventListener('click', queuePdf);
 $('zoom-in').addEventListener('click', () => changeScale(app.scale * 1.28));
 $('zoom-out').addEventListener('click', () => changeScale(app.scale / 1.28));
 $('toggle-sidebar').addEventListener('click', () => setInspector($('inspector').hidden));
+$('labels-mode').addEventListener('click',()=>{app.showLabels=!app.showLabels;clearTooltip();sync();});
+$('snap-route').addEventListener('click',()=>{app.snapEnabled=!app.snapEnabled;app.snapPreview=null;sync();});
 $('finish-route').addEventListener('click', finishRoute);
-$('cancel-route').addEventListener('click', () => { app.route = []; app.hoverPoint = null; sync(); });
+$('cancel-route').addEventListener('click', () => { clearRoutePreview(); app.hoverPoint = null; sync(); });
 $('undo').addEventListener('click', () => history(true));
 $('redo').addEventListener('click', () => history(false));
 $('help').addEventListener('click', () => $('controls-dialog').showModal());
@@ -2375,7 +2564,9 @@ workspace.addEventListener('pointermove', moveGesture);
 workspace.addEventListener('pointerup', endGesture);
 workspace.addEventListener('pointercancel', event => endGesture(event, true));
 workspace.addEventListener('lostpointercapture', event => endGesture(event, true));
-workspace.addEventListener('pointerleave', () => { app.hoverPoint = null; paint(); });
+workspace.addEventListener('pointerleave', event => { if(event.pointerType!=='touch')clearTooltip();app.hoverPoint=null;app.snapPreview=null;paint(); });
+workspace.addEventListener('scroll',clearTooltip);
+document.addEventListener('pointerdown',event=>{if(event.target!==overlay)clearTooltip();},true);
 workspace.addEventListener('wheel', event => {
   if (!app.viewport || app.busy || !event.ctrlKey) return;
   event.preventDefault();
@@ -2389,9 +2580,9 @@ workspace.addEventListener('drop', event => {
   void loadFile(event.dataTransfer.files[0]);
 });
 window.addEventListener('keydown', event => {
-  if (event.target.matches?.('input, select, textarea') || $('controls-dialog').open || $('password-dialog').open || $('draft-dialog').open || $('share-dialog').open || !app.viewport || app.busy) return;
+  if (event.target.matches?.('input, select, textarea') || $('controls-dialog').open || $('password-dialog').open || $('draft-dialog').open || $('share-dialog').open || $('export-choice').open || !app.viewport || app.busy) return;
   if (event.code === 'Space' && !event.target.matches?.('button')) { space = true; event.preventDefault(); }
-  if (event.key === 'Escape') { cancelGesture(); app.route = []; app.selection = null; sync(); }
+  if (event.key === 'Escape') { cancelGesture(); clearRoutePreview(); app.selection = null; sync(); }
   if (event.key === 'Enter' && app.route.length && !event.target.matches?.('button')) { event.preventDefault(); finishRoute(); }
   if (event.key === 'Delete') removeSelected();
   if (event.ctrlKey && event.key.toLowerCase() === 'z') { event.preventDefault(); history(!event.shiftKey); }
@@ -2399,7 +2590,7 @@ window.addEventListener('keydown', event => {
   if (event.ctrlKey && event.key.toLowerCase() === 's') { event.preventDefault(); saveProject(); }
 });
 window.addEventListener('keyup', event => { if (event.code === 'Space') space = false; });
-window.addEventListener('blur', () => { space = false; });
+window.addEventListener('blur', () => { space = false;clearTooltip(); });
 window.addEventListener('beforeunload', event => {
   if (!dirty() && !app.route.length) return;
   event.preventDefault();

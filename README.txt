@@ -1,4 +1,4 @@
-PLANTRACE 2.2 DRAFT & SECURE — Deployment and handling guide
+PLANTRACE 2.3 DRAFT & SECURE — Deployment and handling guide
 ===================================================
 
 IMPORTANT: Do not use confidential client data until your employer or the
@@ -15,7 +15,7 @@ INSTALL / UPDATE
    included icons. Only these app files belong in the public repository.
 3. Wait for the HTTPS deployment. Open the app in Safari while online.
    Close and reopen any old installed icon (twice if needed for the service
-   worker update). Ensure the title says PlanTrace 2.2 and status says
+   worker update). Ensure the title says PlanTrace 2.3 and status says
    Offline ready • encrypted saves. Avoid clearing site data until you have
    recovered/backed up any legacy device copy.
 4. Test opening a non-sensitive PDF, placing a mark, saving an encrypted backup
@@ -46,6 +46,35 @@ SECURE FILE WORKFLOW
   approved secure locations. Check device backup/sync settings.
 - Size limits: 64 MiB original PDF; 160 MiB encoded project. Large files can still
   exhaust mobile memory because rendering/encryption occur on the device.
+
+NEW IN 2.3 — OBJECT LABELS AND CABLE JUNCTIONS
+- Object labels are hidden on the editor by default. In Select mode, hover
+  over the actual symbol, shape outline or cable line to see a small tooltip.
+  Move away to hide it. On touchscreens tap the object, then tap elsewhere
+  to dismiss it. Standalone text, wall dimensions and legends stay visible.
+- Labels: hover / tap (in the inspector) toggles between default behavior and
+  displaying all object labels. Hidden labels never block selection of geometry.
+- Export PDF offers Clean PDF (no object labels) or Include labels (original
+  on-sheet labels). Both preserve standalone text, dimensions and legends.
+  Ordinary exports may be unencrypted, just as before.
+- Use Cable route for a new branch. Pick the Branch route category, click near
+  the trunk (a green/white ring shows the snap), then click bends and endpoint.
+  Finish route or Enter commits the cable. You may also draw toward a trunk and
+  snap the last point to it. Only the first and last route points can connect.
+- For existing Cable route objects, select the route, then drag its first or
+  last handle onto the trunk. A small junction dot marks the saved connection.
+  Branches retain their own colors, styles and labels; they are not flattened
+  into the trunk. Connections follow changes to the parent route.
+- Drag a linked endpoint clear of the parent to detach, or turn Junction snap
+  off in the route inspector to place an end freely. Moving an entire connected
+  route detaches its own end connections, while its dependent branches follow.
+  Deleting a parent leaves its branches at their last positions, disconnected.
+  Undo/redo restores these relationships. Simply crossing two cables creates no
+  connection. Freehand marks and PDF background lines are not snap targets.
+- Open previous encrypted projects as usual. Existing unlinked cable routes
+  are unchanged until you connect them. New projects preserve junction links
+  in encrypted backups. Keep versioned backups; use 2.3 or later on every device
+  because older versions do not understand junction relationships.
 
 MEASURED DRAFTING
 - Select New plan. Enter a project name and drawing area dimensions in decimal
@@ -106,7 +135,7 @@ SECURITY DESIGN AND LIMITATIONS
   Node Web Crypto for round-trip, distinct salts/IVs, wrong passphrase, tampering,
   altered parameters and failure outside safe context. Measured geometry, generated light/dark PDF grids, fractional dimensions, room
   bounds, and encrypted wall round-trip also passed local tests. Browser runtime
-  testing was blocked by unavailable Chromium executable. Actual device behavior
+  testing was blocked by unavailable Chromium executable. The 2.3 junction graph, simulated pointer interactions, label rendering decisions, undo/redo, invalid link rejection and encrypted junction round-trip passed local Node tests using mocked browser primitives. Actual device behavior
   (including iOS sharing, offline rendering, PDF export and downloads) remains
   to be tested with a non-confidential sample.
 
