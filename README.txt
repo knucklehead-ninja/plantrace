@@ -1,28 +1,62 @@
-PLANTRACE 2.4 DRAFT & SECURE — Deployment and handling guide
-===================================================
+PlanTrace 2.4.1
+Private development build • Windows and Surface
 
-IMPORTANT: Do not use confidential client data until your employer or the
-document owner approves the hosting and storage workflow, and you have tested
-this update on your actual devices. This is a local-file application, not a
-private file server or an authenticated multi-user portal.
+Start locally
 
-INSTALL / UPDATE
-1. Export or otherwise back up existing projects before replacing the app.
-   Legacy .plantrace files and pre-encryption device copies are unencrypted. Handle them as
-   confidential and keep them in authorized storage; do not put them on GitHub.
-2. In the repository root, replace index.html, sw.js, manifest.webmanifest
-   and README.txt. Keep the two icons, or replace them with the identical
-   included icons. Only these app files belong in the public repository.
-3. Wait for the HTTPS deployment. Open the app in Safari while online.
-   Close and reopen any old installed icon (twice if needed for the service
-   worker update). Ensure the title says PlanTrace 2.4 and status says
-   Offline ready • encrypted saves. Avoid clearing site data until you have
-   recovered/backed up any legacy device copy.
-4. Test opening a non-sensitive PDF, placing a mark, saving an encrypted backup
-   and device copy, reopening each with the passphrase, and exporting a PDF.
-   Then turn airplane mode on and test reopening both encrypted copies.
-   Test both iPhone and Surface. Confirm the backup downloads to an approved
-   location. Do not proceed with client plans unless these tests pass.
+1. Extract the whole ZIP to its own folder. Leave any earlier copy in place.
+2. Open index.html in Edge or Chrome. Choose New plan, then Create plan.
+   This test does not need a web host or a GitHub update.
+3. Click the zoom percentage, type 1136, then press Enter. Use the wheel to
+   scroll up and down. Hold Shift to scroll across. Fit returns to the full
+   page. Press Escape to cancel an edit to the zoom field.
+4. Place an Endpoint and a Rack / IDF. Try Tiny (2) and check that the
+   outline follows the selected marker. Use the page-wide size button
+   to resize both kinds of markers. Undo reverses the last change.
+5. Use Save / share, choose a test passphrase and select Download to keep
+   an encrypted copy. Reopen it with Open file before relying on it.
+   Each browser and site can have a different device recovery slot.
+   Keep your original files and use a sample for this test.
+
+If the browser limits local files
+
+To try the installable app on one Windows PC with Python, open Terminal
+in the extracted app folder and run the following command.
+
+    py -m http.server 8765 --bind 127.0.0.1
+
+Open http://127.0.0.1:8765/ in your browser. This address is local to that
+computer. Keep only app files in the served folder. Leave the terminal open
+until the app shows Offline ready. Close it with Ctrl+C and try reloading
+the same address. The local server and the direct file use different
+storage. Use Open file to move an encrypted project between them.
+No publishing or changes to an existing deployment are needed.
+
+Changes in 2.4.1
+
+- Type a zoom level from 25% through 2800% of the fitted page. Scrollbars
+  no longer change the reference size for the zoom percentage.
+- Selection outlines follow the chosen endpoint or rack size.
+- An unfinished cable route now keeps you on its sheet until you finish
+  or cancel it. Opening a different file first prompts you about discarding
+  edits when the route is the only change.
+- In the installed app, bookmarked home links with query parameters use the
+  same offline copy. The status checks the current build and the presence
+  of its four cached files. It does not check project backups.
+
+Test coverage
+
+Automated tests covered zoom entry, simulated wheel and scrollbar events,
+canvas rendering and outline size, undo and redo, restoring an encrypted
+sample with a connected route, and simulated service worker cache handling.
+Live browser and physical device tests are still outstanding. Check PDF
+export, scrolling, local storage and offline reopening with a sample before
+using this copy on a job.
+
+Project files
+
+Keep project files in storage approved by the document owner. A PDF export
+may be unencrypted. The app does not change the visibility of any website
+or repository. Never put customer plans in a public folder.
 
 SECURE FILE WORKFLOW
 - Open file reads the selected file on the device. There is no document upload
@@ -37,14 +71,14 @@ SECURE FILE WORKFLOW
   Open a legacy device copy, confirm it is your project, save an encrypted backup,
   test reopening, then use Save encrypted to replace the old recovery copy.
   Erase device copy removes the current recovery record, not any downloaded or
-  original files; deletion is not a forensic secure wipe.
+  original files. deletion is not a forensic secure wipe.
 - Close plan reloads the workspace, removing the open document from the visible
   editor. It is not an operating system lock or guaranteed memory erasure.
 - Export PDF still creates an ordinary marked PDF, which may be unencrypted.
-  It asks for confirmation. It does not redact contents or guarantee flattening
+  The export dialog lets you choose whether to include object labels. It does not redact contents or guarantee flattening
   or removal of embedded metadata. Keep the original and exported files in
   approved secure locations. Check device backup/sync settings.
-- Size limits: 64 MiB original PDF; 160 MiB encoded project. Large files can still
+- Size limits: 64 MiB original PDF. 160 MiB encoded project. Large files can still
   exhaust mobile memory because rendering/encryption occur on the device.
 
 NEW IN 2.4 — SCROLLING AND ICON SIZE
@@ -54,7 +88,7 @@ NEW IN 2.4 — SCROLLING AND ICON SIZE
   Apply size to both types on page changes every rack and endpoint on the
   current sheet. Undo reverses the batch. Label size stays independent.
 - New symbols start at 3. Existing projects keep their original sizes.
-  Use 2.4 across devices to preserve independent sizes when saving.
+  Use 2.4 or later across devices to preserve independent sizes when saving.
 - Simulated wheel, scrollbar guard, sizing and project data tests passed.
   Verify scrolling and PDF output on your device before field use.
 
@@ -74,7 +108,7 @@ NEW IN 2.3 — OBJECT LABELS AND CABLE JUNCTIONS
   snap the last point to it. Only the first and last route points can connect.
 - For existing Cable route objects, select the route, then drag its first or
   last handle onto the trunk. A small junction dot marks the saved connection.
-  Branches retain their own colors, styles and labels; they are not flattened
+  Branches retain their own colors, styles and labels. they are not flattened
   into the trunk. Connections follow changes to the parent route.
 - Drag a linked endpoint clear of the parent to detach, or turn Junction snap
   off in the route inspector to place an end freely. Moving an entire connected
@@ -84,7 +118,7 @@ NEW IN 2.3 — OBJECT LABELS AND CABLE JUNCTIONS
   connection. Freehand marks and PDF background lines are not snap targets.
 - Open previous encrypted projects as usual. Existing unlinked cable routes
   are unchanged until you connect them. New projects preserve junction links
-  in encrypted backups. Keep versioned backups; use 2.3 or later on every device
+  in encrypted backups. Keep versioned backups. use 2.3 or later on every device
   because older versions do not understand junction relationships.
 
 MEASURED DRAFTING
@@ -104,51 +138,3 @@ MEASURED DRAFTING
   dimension). Imported PDFs can still be marked up but are not calibrated
   for measured wall editing. This is not a professional CAD or code-checking tool.
 
-CROSS-DEVICE WORKFLOW (MANUAL FILE HANDOFF)
-1. Use the same updated HTTPS application on each device. Install the PWA using
-   Safari's Add to Home Screen on iPhone, or Chrome/Edge's install option where
-   available on Windows. A shortcut in the browser also works.
-2. Obtain an approved restricted-access OneDrive or SharePoint folder. Do not
-   place confidential plans or project files in a public GitHub repository.
-3. Open or create a project. Choose Save / share, enter and confirm a strong
-   passphrase as prompted, then Download or Share / Save to Files (if supported).
-4. On Windows, move the downloaded .plantrace-secure file to the synchronized
-   approved folder. On iPhone, save or move it using the Files app or approved
-   OneDrive/SharePoint app. File picker availability varies by MDM/browser.
-5. Let the cloud provider finish syncing the encrypted file. On the other device
-   use Open file, pick the shared encrypted file and enter the same passphrase.
-6. Save a new encrypted version when finished; keep one editor at a time and
-   clearly identify the latest version. No live co-editing, automatic sync,
-   account login, Graph integration, remote access control or conflict merging
-   is implemented in PlanTrace itself. Cloud permissions are managed separately.
-7. Before opening confidential plans, test this full workflow with a synthetic
-   sample, confirm folder permissions and employer approval, and verify a
-   round-trip between devices.
-
-SECURITY DESIGN AND LIMITATIONS
-- Web Crypto AES-256-GCM authenticated encryption, fresh random 16-byte salt and
-  12-byte IV per save, PBKDF2-HMAC-SHA-256 at 600,000 iterations and 128-bit tag.
-  The file contains scheme metadata, salt, IV and ciphertext, not the passphrase.
-  No secret key or plaintext recovery data is persisted by the new save paths.
-- The hosted app bundles PDF rendering assets; CSP hashes the executable inline
-  module and restricts page connections to blob/data, scripts to the approved
-  module and blob/WASM execution, and disallows form submission and objects.
-  Service worker caches only named app assets. Documents aren't cached by it.
-- This does not protect against an unlocked device/session, malicious browser
-  extensions, vulnerabilities, compromised hosting/repo or malicious future
-  updates, device backups, shared origin scripts, or exported plaintext files.
-  Enable device encryption and screen lock, MFA on GitHub, and limit repository
-  write access. Use a dedicated employer-approved HTTPS origin and access
-  controls for confidential work; GitHub Pages is publicly accessible.
-- No server login is implemented. Adding client-side login alone would not make
-  a public static site private. No security audit or compliance certification.
-- Validation: syntax and CSP hash checked; actual encryption code exercised in
-  Node Web Crypto for round-trip, distinct salts/IVs, wrong passphrase, tampering,
-  altered parameters and failure outside safe context. Measured geometry, generated light/dark PDF grids, fractional dimensions, room
-  bounds, and encrypted wall round-trip also passed local tests. Browser runtime
-  testing was blocked by unavailable Chromium executable. The 2.3 junction graph, simulated pointer interactions, label rendering decisions, undo/redo, invalid link rejection and encrypted junction round-trip passed local Node tests using mocked browser primitives. Actual device behavior
-  (including iOS sharing, offline rendering, PDF export and downloads) remains
-  to be tested with a non-confidential sample.
-
-References: MDN AES-GCM parameters; OWASP Password Storage Cheat Sheet;
-GitHub Docs Creating a GitHub Pages site.

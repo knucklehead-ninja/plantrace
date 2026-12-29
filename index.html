@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-XWnjIZG+NLcUl92x1og8+uWx+DijG85QdZF+Si26eOU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src blob: data:; connect-src blob: data:; worker-src 'self' blob:; manifest-src 'self';">
-<title>PlanTrace 2.4 | ACCRA Tech Solutions</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-jvNp5TQGcl8TEm2iR6Kcfjjiw8lEX1+1tnZl9fhf1aw=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src blob: data:; connect-src blob: data:; worker-src 'self' blob:; manifest-src 'self';">
+<title>PlanTrace 2.4.1 | ACCRA Tech Solutions</title>
 <meta name="theme-color" content="#10212d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -67,7 +67,7 @@ h2 { font-size: 14px; font-weight: 680 }
 .tool[aria-pressed="true"] svg { color: var(--accent) }
 .tool-footer { margin-top: auto; display: flex; gap: 5px; flex-wrap: wrap }
 .center { display: flex; flex-direction: column; min-height: 0; min-width: 0 }
-.sheet-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 5px 11px; background: var(--panel); border-bottom: 1px solid var(--border) }
+.sheet-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 5px 11px; background: var(--panel); border-bottom: 1px solid var(--border) }
 .pages, .zoom { display: flex; align-items: center; gap: 5px }
 .sheet-toolbar button { min-height: 38px; background: transparent }
 .sheet-toolbar #toggle-sidebar[aria-expanded="true"] { background: #1a3944 }
@@ -77,7 +77,13 @@ input[type=number] { width: 48px; text-align: center; appearance: textfield; pad
 input::-webkit-inner-spin-button { appearance: none }
 input:disabled, select:disabled { opacity: .55 }
 input::placeholder { color: #8097a6 }
-#zoom-level { color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; width: 47px; text-align: center; font-size: 12px }
+.zoom-entry { position:relative; display:inline-flex; align-items:center }
+.zoom-entry span { position:absolute; right:7px; color:var(--muted); pointer-events:none; font-size:12px }
+#zoom-level { width:72px; padding:4px 22px 4px 4px; min-height:38px; font-variant-numeric:tabular-nums; text-align:right; font-size:14px; font-weight:600 }
+#zoom-level:hover:enabled { border-color:#537282 }
+#apply-icons { white-space:normal; line-height:1.35; padding-block:6px }
+.statusbar { flex-wrap:wrap }
+#hint { min-width:0; flex:1 1 150px }
 .workspace { overflow-anchor:none; scroll-behavior:auto; min-width:0; flex: 1; position: relative; overflow: auto; min-height: 0; overscroll-behavior: contain; background-color: #172b39; background-image: radial-gradient(#34505c 1px, transparent 1px); background-size: 18px 18px; touch-action: none }
 .workspace.dragover { box-shadow: inset 0 0 0 3px var(--accent) }
 #sheet-space { display: grid; place-items: center; min-width: 100%; min-height: 100%; padding: 25px; width: max-content }
@@ -168,7 +174,7 @@ dialog dd { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 
   .brand-icon { height: 34px; width: 34px }
   .sheet-toolbar button { padding-inline: 5px; min-width: 29px }
   .sheet-toolbar #toggle-sidebar svg { display: none }
-  #zoom-level { width: 33px }
+  #zoom-level { width: 73px; min-height: 44px; font-size: 16px }
   .sheet-toolbar .page-label { font-size: 0 }
   .page-label input { width: 33px }
   .top-actions { gap: 3px }
@@ -198,7 +204,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>PlanTrace 2.4</strong><small>ACCRA TECH SOLUTIONS</small></div></div>
+  <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>PlanTrace 2.4.1</strong><small>ACCRA TECH SOLUTIONS</small></div></div>
   <div class="file-meta"><strong id="file-name">No floor plan open</strong><span id="file-state">Local workspace</span></div>
   <div class="top-actions">
     <button id="new-plan" data-leading="plus">New plan</button><button id="open" data-leading="folder">Open file</button>
@@ -228,7 +234,10 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
       <div class="zoom" aria-label="Zoom">
         <button id="zoom-out" title="Zoom out" aria-label="Zoom out" data-icon="minus" disabled></button>
         <button id="fit" title="Fit page to workspace" disabled>Fit</button>
-        <output id="zoom-level" aria-label="Zoom level">—</output>
+        <label class="zoom-entry" title="Zoom from 25% to 2800% of fit">
+          <input id="zoom-level" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="8" placeholder="—" aria-label="Zoom percentage" disabled>
+          <span aria-hidden="true">%</span>
+        </label>
         <button id="zoom-in" title="Zoom in" aria-label="Zoom in" data-icon="plus" disabled></button>
       </div>
       <button id="add-room" hidden>Add room</button><button id="exact-wall" hidden>Exact wall</button><button id="delete-wall" hidden>Delete wall</button><button id="toggle-sidebar" data-leading="sidebar" aria-controls="inspector" aria-expanded="true">Legend</button>
@@ -316,7 +325,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
     <dt>Object labels</dt><dd>Hover over a symbol, cable or shape (tap with Select on touchscreens) to reveal its label. Standalone text, dimensions and legends stay visible. Labels: hover / tap toggles all labels if desired. PDF export offers both clean and labeled versions.</dd>
     <dt>Shapes and freehand</dt><dd>Drag on the sheet with a mouse, pen, or touch.</dd>
     <dt>Move and edit</dt><dd>Use Select, then drag the mark or its handles. Change its category, label, or size in the sidebar.</dd>
-    <dt>Marker size</dt><dd>Select an endpoint or rack and set Icon size. Apply size to both types on page updates all endpoints and racks on this sheet. Undo reverses the batch edit.</dd><dt>Pan and zoom</dt><dd>Scroll vertically with the wheel or horizontally with Shift + wheel. Use Pan or hold Space and drag. Pinch on a touchscreen or use Ctrl and the mouse wheel to zoom.</dd>
+    <dt>Marker size</dt><dd>Select an endpoint or rack and set Icon size. Apply size to both types on page updates all endpoints and racks on this sheet. Undo reverses the batch edit.</dd><dt>Pan and zoom</dt><dd>Enter a zoom percentage from 25 to 2800, then press Enter. Escape cancels the edit. Fit returns to the full page. Scroll vertically with the wheel or horizontally with Shift + wheel. Use Pan or hold Space and drag. Pinch on a touchscreen or use Ctrl and the mouse wheel to zoom.</dd>
     <dt>Project and PDF</dt><dd>Encrypted backup and Save encrypted protect the PDF, marks and original filename with your passphrase. Export PDF makes an ordinary PDF for authorized sharing; it may be unencrypted. Legacy project files can be opened and re-saved securely. Never upload client files to the hosting repository.</dd>
     <dt>Drafting</dt><dd>New plan creates a measured grid. Choose Wall and drag to draw a segment on the 3-inch snap grid. Add room creates four separately editable walls. Exact wall lets you place or edit endpoints numerically. Select and delete walls individually. Coordinates are feet from the top-left of the drawing area; wall lengths are centerline measurements.</dd><dt>Across devices</dt><dd>Save / share creates an encrypted project. Use your device’s share menu or download and move the file to your approved OneDrive or SharePoint folder. Open the latest encrypted version on the other device. No automatic synchronization or merging.</dd><dt>Undo and redo</dt><dd>Ctrl+Z undoes the last change. Ctrl+Y or Ctrl+Shift+Z redoes it.</dd>
   </dl>
@@ -1281,7 +1290,7 @@ function drawSelection(context, mark, categories, unit, viewport, scale) {
       const xs = mark.points.map(point => point.x), ys = mark.points.map(point => point.y);
       rect = bounds({ x: Math.min(...xs), y: Math.min(...ys) }, { x: Math.max(...xs), y: Math.max(...ys) });
     } else {
-      const r=(isIcon(mark)?iconWidth(mark)*7/12:7)*unit;
+      const r=(isIcon(mark.kind) ? iconWidth(mark) * (mark.kind === 'rack' ? 7 : 6) / 12 : 7)*unit;
       rect=bounds(pointPlus(a,-r,-r),pointPlus(b,r,r));
     }
     const pad = 3 / scale;
@@ -1489,10 +1498,41 @@ function updateHover(event){
 }
 function clearRoutePreview(){app.route=[];app.routeLinks=[];app.hoverPoint=null;app.snapPreview=null;}
 
+// Use the same fit reference before and after desktop scrollbars appear.
 const baseScale = () => Math.min(
-  Math.max(40, workspace.clientWidth - 56) / app.viewport.width,
-  Math.max(40, workspace.clientHeight - 56) / app.viewport.height,
+  Math.max(40, workspace.offsetWidth - 56) / app.viewport.width,
+  Math.max(40, workspace.offsetHeight - 56) / app.viewport.height,
 );
+const zoomEntry = $('zoom-level');
+const zoomPercent = () => Math.round(app.scale / baseScale() * 100);
+function showZoom() {
+  if (document.activeElement !== zoomEntry) zoomEntry.value = String(zoomPercent());
+}
+function commitZoom() {
+  if (!app.viewport) return;
+  const raw = zoomEntry.value.trim().replace(/%$/, '').trim();
+  const percent = Number(raw.replace(',', ''));
+  if (!app.busy && raw !== zoomEntry.dataset.initial) {
+    if (!/^(?:[0-9]{1,4}|[1-2],[0-9]{3})$/.test(raw) || percent < 25 || percent > 2800) {
+      notify('Enter a zoom between 25% and 2800%.', true);
+    } else {
+      changeScale(baseScale() * percent / 100, null, percent === 100);
+    }
+  }
+  zoomEntry.value = String(zoomPercent());
+}
+zoomEntry.addEventListener('focus', () => {
+  zoomEntry.dataset.initial = zoomEntry.value;
+  zoomEntry.select();
+});
+zoomEntry.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== 'Escape') return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.key === 'Escape') zoomEntry.value = zoomEntry.dataset.initial;
+  zoomEntry.blur();
+});
+zoomEntry.addEventListener('blur', commitZoom);
 const copyState = () => ({ project: structuredClone(app.project), revision: app.revision });
 const dirty = () => app.revision !== app.saved;
 const uniqueId = () => globalThis.crypto.randomUUID?.() || `mark-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -1613,15 +1653,15 @@ function sync(rebuild = false) {
   const drawing = enabled && app.previewReady;
   $('file-name').textContent = app.filename || 'No floor plan open';
   $('file-name').title = app.filename;
-  $('file-state').textContent = app.busy ? 'Working…' : !ready ? 'Local workspace' : dirty() ? 'Unsaved changes' : 'Local file';
-  $('file-state').classList.toggle('dirty', dirty() && !app.busy);
+  $('file-state').textContent = app.busy ? 'Working…' : !ready ? 'Local workspace' : app.route.length ? 'Unfinished route' : dirty() ? 'Unsaved changes' : 'Local file';
+  $('file-state').classList.toggle('dirty', Boolean(dirty() || app.route.length) && !app.busy);
   $('open').disabled = $('open-empty').disabled = $('new-plan').disabled = $('new-empty').disabled = app.busy;
   $('draft-scale').hidden=!app.project.draft;
   $('delete-wall').hidden=selected()?.kind!=='wall'; $('delete-wall').disabled=app.busy;
   $('add-room').hidden=$('exact-wall').hidden=!app.project.draft;
   $('add-room').disabled=$('exact-wall').disabled=!drawing;
   $('exact-wall').textContent=selected()?.kind==='wall'?'Edit wall':'Exact wall';
-  for (const id of ['save', 'export', 'page', 'fit', 'zoom-out', 'zoom-in']) $(id).disabled = !enabled;
+  for (const id of ['save', 'export', 'page', 'fit', 'zoom-out', 'zoom-in', 'zoom-level']) $(id).disabled = !enabled;
   $('local-save').disabled = !enabled;
   $('close-plan').disabled = !enabled;
   $('local-open').disabled = $('clear-device').disabled = app.busy;
@@ -1664,7 +1704,7 @@ function renderOverlaySize() {
   overlay.height = Math.max(1, Math.ceil(height * pixels));
   $('page-wrap').style.width = `${width * app.scale}px`;
   $('page-wrap').style.height = `${height * app.scale}px`;
-  $('zoom-level').textContent = `${Math.round(app.scale / baseScale() * 100)}%`;
+  showZoom();
 }
 
 function paint() {
@@ -1767,7 +1807,8 @@ function changeScale(value, clientPoint, fitMode = false) {
   const oldRect = overlay.getBoundingClientRect();
   const anchor = { x: (focus.x - oldRect.left) / app.scale, y: (focus.y - oldRect.top) / app.scale };
   const fit = baseScale();
-  const nextScale=clamp(value,fit*.25,Math.min(fit*28,8));
+  // Limit screen dimensions relative to fit. Both canvas backing stores retain their pixel caps.
+  const nextScale = clamp(value, fit * .25, fit * 28);
   if(nextScale===app.scale&&!fitMode)return;
   app.scale=nextScale;
   app.fitMode = fitMode;
@@ -1792,9 +1833,19 @@ async function showPage(number) {
   const document = app.doc;
   const target = clamp(Math.trunc(Number(number) || app.page), 1, document.numPages);
   if (target === app.page && app.pdfPage) { $('page').value = target; return; }
+  if (app.route.length) {
+    $('page').value = app.page;
+    notify('Finish or cancel the route before changing sheets.', true);
+    return;
+  }
   try {
     const page = await document.getPage(target);
     if (request !== pageRequest || document !== app.doc) return;
+    if (app.route.length) {
+      $('page').value = app.page;
+      notify('Finish or cancel the route before changing sheets.', true);
+      return;
+    }
     renderTask?.cancel();
     cancelGesture();
     app.page = target;
@@ -2198,7 +2249,7 @@ async function loadFile(file, preparedData=null) {
   if (!file || app.busy) return;
   if (!/\.(pdf|plantrace|plantrace-secure)$/i.test(file.name)) { notify('Choose a PDF or a PlanTrace project.', true); return; }
   if (file.size > (/\.pdf$/i.test(file.name)?MAX_PDF:MAX_PROJECT)) { notify('File exceeds the local size limit (PDF 64 MiB, project 160 MiB).',true); return; }
-  if (dirty() && !confirm('Open another file and discard unsaved markup changes?')) return;
+  if ((dirty() || app.route.length) && !confirm('Open another file and discard unsaved edits and any unfinished route?')) return;
   let loadingTask;
   app.busy = true;
   sync(true);
@@ -2654,7 +2705,7 @@ new ResizeObserver(() => {
   resizeFrame = requestAnimationFrame(() => {
     const fit = baseScale();
     if (app.fitMode && Math.abs(fit - app.scale) > .0001) changeScale(fit, null, true);
-    else $('zoom-level').textContent = `${Math.round(app.scale / fit * 100)}%`;
+    else showZoom();
   });
 }).observe(workspace);
 
@@ -2714,11 +2765,64 @@ $('install-help').addEventListener('click',async()=>{
   if(installPrompt){await installPrompt.prompt();installPrompt=null;return;}
   alert('iPhone: open the hosted app in Safari, tap Share, Add to Home Screen, enable Open as Web App if available, then Add. On desktop, use your browser’s Install app menu. Offline support requires HTTPS or localhost and a completed first load.');
 });
-async function prepareOffline(){
- const status=$('offline-state');
- if(!('serviceWorker' in navigator)||!isSecureContext||location.protocol==='file:'){status.textContent='Host on HTTPS to enable offline installation';return;}
- try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;status.textContent='Offline ready • encrypted saves';}
- catch(e){status.textContent='Offline setup failed • retry online';}
+const shellVersion = '2.4.1';
+let offlineCheck = 0;
+function verifyOffline() {
+  const status = $('offline-state');
+  const serial = ++offlineCheck;
+  const worker = navigator.serviceWorker.controller;
+  if (!worker) {
+    status.textContent = 'Offline copy pending';
+    return;
+  }
+  const channel = new MessageChannel();
+  const timer = setTimeout(() => finish('Offline copy unverified'), 5000);
+  function finish(message) {
+    clearTimeout(timer);
+    channel.port1.close();
+    if (serial === offlineCheck) status.textContent = message;
+  }
+  channel.port1.onmessage = event => {
+    const result = event.data;
+    if (result?.build !== shellVersion) finish('App update available • save and reopen');
+    else if (!result.ready) finish('Offline files missing • reconnect and reload');
+    else finish('Offline ready • encrypted saves');
+  };
+  try { worker.postMessage('check-plantrace-shell', [channel.port2]); }
+  catch { finish('Offline copy unverified'); }
+}
+async function prepareOffline() {
+  const status = $('offline-state');
+  if (location.protocol === 'file:') {
+    $('install-help').hidden = true;
+    status.textContent = isSecureContext && globalThis.crypto?.subtle
+      ? 'Local file • no installation needed' : 'Local file • encrypted saves unavailable';
+    return;
+  }
+  if (!('serviceWorker' in navigator) || !isSecureContext) {
+    status.textContent = 'Offline installation unavailable';
+    return;
+  }
+  const workers = navigator.serviceWorker;
+  workers.addEventListener('controllerchange', verifyOffline);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) verifyOffline();
+  });
+  // An existing installation must remain usable when a network update fails.
+  if (workers.controller) verifyOffline();
+  const pending = setTimeout(() => {
+    if (!workers.controller) status.textContent = 'Offline copy unverified • retry online';
+  }, 12000);
+  try {
+    await workers.register('./sw.js');
+    await workers.ready;
+    verifyOffline();
+  } catch {
+    if (workers.controller) verifyOffline();
+    else status.textContent = 'Offline setup failed • retry online';
+  } finally {
+    clearTimeout(pending);
+  }
 }
 void prepareOffline();
 setInspector(!matchMedia('(max-width: 780px)').matches);
