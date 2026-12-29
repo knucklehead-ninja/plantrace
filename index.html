@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-Rbc+ZREyQrqAgUOWwP0KFL6qWHd7oAXLf8UN+sbDcjg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src blob: data:; connect-src blob: data:; worker-src 'self' blob:; manifest-src 'self';">
-<title>PlanTrace 2.3 | ACCRA Tech Solutions</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-XWnjIZG+NLcUl92x1og8+uWx+DijG85QdZF+Si26eOU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src blob: data:; connect-src blob: data:; worker-src 'self' blob:; manifest-src 'self';">
+<title>PlanTrace 2.4 | ACCRA Tech Solutions</title>
 <meta name="theme-color" content="#10212d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -78,7 +78,7 @@ input::-webkit-inner-spin-button { appearance: none }
 input:disabled, select:disabled { opacity: .55 }
 input::placeholder { color: #8097a6 }
 #zoom-level { color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; width: 47px; text-align: center; font-size: 12px }
-.workspace { flex: 1; position: relative; overflow: auto; min-height: 0; overscroll-behavior: contain; background-color: #172b39; background-image: radial-gradient(#34505c 1px, transparent 1px); background-size: 18px 18px; touch-action: none }
+.workspace { overflow-anchor:none; scroll-behavior:auto; min-width:0; flex: 1; position: relative; overflow: auto; min-height: 0; overscroll-behavior: contain; background-color: #172b39; background-image: radial-gradient(#34505c 1px, transparent 1px); background-size: 18px 18px; touch-action: none }
 .workspace.dragover { box-shadow: inset 0 0 0 3px var(--accent) }
 #sheet-space { display: grid; place-items: center; min-width: 100%; min-height: 100%; padding: 25px; width: max-content }
 #page-wrap { position: relative; background: #fff; box-shadow: 0 8px 32px #06131dce; flex: none }
@@ -109,7 +109,7 @@ canvas { display: block; width: 100%; height: 100% }
 .section-head button { min-height: 32px; min-width: 34px }
 #markup-controls, #placed-legend-settings { display: grid; gap: 9px }
 .section label { display: grid; gap: 4px; font-size: 12px; color: #aebfcb; min-width: 0 }
-.style-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
+.style-settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px } .style-settings select{width:100%;min-width:0}
 .legend-rows { display: grid; gap: 7px }
 .legend-row { display: grid; grid-template-columns: 39px minmax(0, 1fr) 31px; gap: 5px; align-items: center; padding: 7px; border: 1px solid var(--border); border-radius: 8px; background: #132832 }
 .legend-row input[type="color"] { height: 35px; width: 39px; padding: 4px; cursor: pointer }
@@ -198,7 +198,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>PlanTrace 2.3</strong><small>ACCRA TECH SOLUTIONS</small></div></div>
+  <div class="brand"><span class="brand-icon" data-icon="brand"></span><div><strong>PlanTrace 2.4</strong><small>ACCRA TECH SOLUTIONS</small></div></div>
   <div class="file-meta"><strong id="file-name">No floor plan open</strong><span id="file-state">Local workspace</span></div>
   <div class="top-actions">
     <button id="new-plan" data-leading="plus">New plan</button><button id="open" data-leading="folder">Open file</button>
@@ -281,9 +281,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
         <div id="label-field"><label>Label<input id="mark-label" type="text" maxlength="80" placeholder="e.g. CR-01 or IDF-2"></label></div>
         <div class="style-settings">
           <label id="width-field">Line width<select id="line-width"><option value="0.75">Extra fine</option><option value="1.5">Fine</option><option value="2.5" selected>Medium</option><option value="4">Bold</option><option value="6">Heavy</option></select></label>
+          <label id="symbol-field" hidden>Icon size<select id="symbol-size"><option value="1">Micro · 1</option><option value="2">Tiny · 2</option><option value="3">Mini · 3</option><option value="4">XS · 4</option><option value="6">Fine · 6</option><option value="8">Small · 8</option><option value="12">Med · 12</option><option value="18">Large · 18</option><option value="24">XL · 24</option></select></label>
           <label id="size-field">Label size<select id="label-size"><option value="8">Small</option><option value="12" selected>Medium</option><option value="18">Large</option><option value="24">Extra large</option></select></label>
         </div>
       </div>
+      <button id="apply-icons" hidden>Apply size to both types on page</button>
       <button id="labels-mode" aria-pressed="false" title="Toggle all object labels">Labels: hover / tap</button>
       <button id="snap-route" aria-pressed="true" hidden title="Snap route ends to existing cables">Junction snap: on</button>
       <p id="junction-info" hidden></p>
@@ -314,7 +316,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
     <dt>Object labels</dt><dd>Hover over a symbol, cable or shape (tap with Select on touchscreens) to reveal its label. Standalone text, dimensions and legends stay visible. Labels: hover / tap toggles all labels if desired. PDF export offers both clean and labeled versions.</dd>
     <dt>Shapes and freehand</dt><dd>Drag on the sheet with a mouse, pen, or touch.</dd>
     <dt>Move and edit</dt><dd>Use Select, then drag the mark or its handles. Change its category, label, or size in the sidebar.</dd>
-    <dt>Pan and zoom</dt><dd>Use Pan or hold Space and drag. Pinch on a touchscreen or use Ctrl and the mouse wheel to zoom.</dd>
+    <dt>Marker size</dt><dd>Select an endpoint or rack and set Icon size. Apply size to both types on page updates all endpoints and racks on this sheet. Undo reverses the batch edit.</dd><dt>Pan and zoom</dt><dd>Scroll vertically with the wheel or horizontally with Shift + wheel. Use Pan or hold Space and drag. Pinch on a touchscreen or use Ctrl and the mouse wheel to zoom.</dd>
     <dt>Project and PDF</dt><dd>Encrypted backup and Save encrypted protect the PDF, marks and original filename with your passphrase. Export PDF makes an ordinary PDF for authorized sharing; it may be unencrypted. Legacy project files can be opened and re-saved securely. Never upload client files to the hosting repository.</dd>
     <dt>Drafting</dt><dd>New plan creates a measured grid. Choose Wall and drag to draw a segment on the 3-inch snap grid. Add room creates four separately editable walls. Exact wall lets you place or edit endpoints numerically. Select and delete walls individually. Coordinates are feet from the top-left of the drawing area; wall lengths are centerline measurements.</dd><dt>Across devices</dt><dd>Save / share creates an encrypted project. Use your device’s share menu or download and move the file to your approved OneDrive or SharePoint folder. Open the latest encrypted version on the other device. No automatic synchronization or merging.</dd><dt>Undo and redo</dt><dd>Ctrl+Z undoes the last change. Ctrl+Y or Ctrl+Shift+Z redoes it.</dd>
   </dl>
@@ -1051,7 +1053,7 @@ function segmentDistance(point, a, b) {
 function markLabelPoint(mark, unit) {
   const start = mark.points[0];
   const offset = mark.size * unit;
-  if (mark.kind === 'endpoint' || mark.kind === 'rack') return pointPlus(start, (mark.size / 2 + 7) * unit, -offset / 2);
+  if (mark.kind === 'endpoint' || mark.kind === 'rack') return pointPlus(start, (iconWidth(mark) / 2 + 7) * unit, -offset / 2);
   if (mark.kind === 'text') return start;
   if (mark.kind === 'box' || mark.kind === 'circle') {
     const rect = bounds(start, mark.points[1]);
@@ -1216,7 +1218,7 @@ function drawMark(context, mark, categories, unit, viewport, showLabels = true) 
     context.stroke();
     context.setLineDash([]);
   } else if (mark.kind !== 'text') {
-    drawSymbol(context, mark.kind, start.x, start.y, mark.size * unit / 12, category.color);
+    drawSymbol(context, mark.kind, start.x, start.y, iconWidth(mark) * unit / 12, category.color);
   }
   if (mark.label && (showLabels || mark.kind === 'text')) {
     const { x, y, w, h } = labelBox(context, mark, unit, viewport);
@@ -1247,7 +1249,7 @@ function hitMark(context, mark, point, unit, viewport, categories, slop) {
     const normalized = Math.hypot((point.x - rect.x) * 2 / rect.w - 1, (point.y - rect.y) * 2 / rect.h - 1);
     return Math.abs(normalized - 1) * Math.min(rect.w, rect.h) / 2 <= tolerance;
   }
-  if (!pathTypes.has(mark.kind)) return distance(a, point) < slop + mark.size * unit / 2;
+  if (!pathTypes.has(mark.kind)) return distance(a, point) < slop + iconWidth(mark) * unit / 2;
   for (let i = 1; i < mark.points.length; i++) {
     if (segmentDistance(point, mark.points[i - 1], mark.points[i]) < slop + mark.width * unit / 2) return true;
   }
@@ -1278,7 +1280,10 @@ function drawSelection(context, mark, categories, unit, viewport, scale) {
     else if (mark.kind === 'ink') {
       const xs = mark.points.map(point => point.x), ys = mark.points.map(point => point.y);
       rect = bounds({ x: Math.min(...xs), y: Math.min(...ys) }, { x: Math.max(...xs), y: Math.max(...ys) });
-    } else rect = bounds(pointPlus(a, -7 * unit, -7 * unit), pointPlus(b, 7 * unit, 7 * unit));
+    } else {
+      const r=(isIcon(mark)?iconWidth(mark)*7/12:7)*unit;
+      rect=bounds(pointPlus(a,-r,-r),pointPlus(b,r,r));
+    }
     const pad = 3 / scale;
     context.setLineDash([4 / scale, 2 / scale]);
     context.strokeRect(rect.x - pad, rect.y - pad, rect.w + 2 * pad, rect.h + 2 * pad);
@@ -1384,6 +1389,9 @@ function notify(message, error = false) {
 const marks = () => app.project.pages[app.page] || [];
 const selected = () => marks().find(mark => mark.id === app.selection);
 const endKeys = ['start', 'end'];
+const isIcon=k=>k==='endpoint'||k==='rack';
+const iconWidth=m=>m.iconSize??m.size;
+const iconDefaults={endpoint:3,rack:3};
 const endpointIndex = (route,key) => key==='start'?0:route.points.length-1;
 function projectToSegment(point,a,b) {
   const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
@@ -1534,6 +1542,9 @@ function syncSettings() {
   $('mark-label').value = current ? current.label || '' : app.draftLabel;
   $('mark-label').disabled = !app.viewport || !supported || app.busy;
   $('line-width').value = current?.width || app.width;
+  $('symbol-field').hidden=$('apply-icons').hidden=!isIcon(kind);
+  $('symbol-size').disabled=$('apply-icons').disabled=!app.previewReady||app.busy;
+  if(isIcon(kind)) $('symbol-size').value=current?iconWidth(current):iconDefaults[kind];
   $('label-size').value = current?.size || app.labelSize;
   $('width-field').hidden = supported && !pathTypes.has(kind);
   $('snap-route').hidden=kind!=='route';
@@ -1756,7 +1767,9 @@ function changeScale(value, clientPoint, fitMode = false) {
   const oldRect = overlay.getBoundingClientRect();
   const anchor = { x: (focus.x - oldRect.left) / app.scale, y: (focus.y - oldRect.top) / app.scale };
   const fit = baseScale();
-  app.scale = clamp(value, fit * .25, Math.min(fit * 28, 8));
+  const nextScale=clamp(value,fit*.25,Math.min(fit*28,8));
+  if(nextScale===app.scale&&!fitMode)return;
+  app.scale=nextScale;
   app.fitMode = fitMode;
   renderOverlaySize();
   const rect = overlay.getBoundingClientRect();
@@ -1816,6 +1829,7 @@ function makeMark(kind, points, durable = true) {
   const mark = { id: durable ? uniqueId() : '', kind, points };
   if (kind === 'legend') return { ...mark, title: 'Cable legend', scale: 1 };
   if (kind === 'wall') return mark;
+  if(isIcon(kind))mark.iconSize=iconDefaults[kind];
   return { ...mark, category: app.category, label: app.draftLabel.trim(), width: app.width, size: app.labelSize };
 }
 
@@ -1864,6 +1878,10 @@ function onPage(point) {
 }
 
 function startGesture(event) {
+  // Leave scrollbar thumbs and tracks under browser control.
+  const bounds=workspace.getBoundingClientRect();
+  if(event.clientX-bounds.left>=workspace.clientLeft+workspace.clientWidth ||
+     event.clientY-bounds.top>=workspace.clientTop+workspace.clientHeight)return;
   if (!app.previewReady || app.busy || (event.button !== 0 && event.button !== 1)) return;
   if (event.pointerType === 'touch' && app.gesture?.pointerType === 'pen') return;
   clearTooltip();app.snapPreview=null;
@@ -2150,6 +2168,10 @@ function readProject(data) {
       if (!ids.has(mark.category) || typeof mark.label !== 'string' || mark.label.length > 80 ||
           !lineWidths.has(mark.width) || ![8, 12, 18, 24].includes(mark.size)) invalid();
       const result={ id: mark.id, kind: mark.kind, points, category: mark.category, label: mark.label, width: mark.width, size: mark.size };
+      if(isIcon(mark.kind)){
+        if(mark.iconSize!==undefined&&![1,2,3,4,6,8,12,18,24].includes(mark.iconSize))invalid();
+        result.iconSize=iconWidth(mark);
+      }
       if(mark.joins!==undefined){
         if(mark.kind!=='route'||!mark.joins||typeof mark.joins!=='object'||Array.isArray(mark.joins)||Object.keys(mark.joins).some(k=>!endKeys.includes(k)))invalid();
         for(const key of endKeys){const link=mark.joins[key];if(link===undefined)continue;
@@ -2544,6 +2566,19 @@ $('mark-label').addEventListener('change', event => {
   const value = event.target.value.trim();
   if (mark && value !== mark.label) edit(() => { mark.label = value || (mark.kind === 'text' ? mark.label : ''); });
 });
+$('symbol-size').addEventListener('change',e=>{
+ const m=selected(),kind=m?.kind||app.tool,n=Number(e.target.value);
+ if(!isIcon(kind)||app.busy)return;
+ iconDefaults[kind]=n;
+ if(m)edit(()=>{m.iconSize=n;});
+});
+$('apply-icons').addEventListener('click',()=>{
+ const n=Number($('symbol-size').value);
+ const targets=marks().filter(m=>isIcon(m.kind)&&iconWidth(m)!==n);
+ iconDefaults.endpoint=iconDefaults.rack=n;
+ if(targets.length)edit(()=>{for(const m of targets)m.iconSize=n;});
+ notify('Endpoint and rack size set to '+n+' on this page.');
+});
 for (const [id, key, setting] of [['line-width', 'width', 'width'], ['label-size', 'size', 'labelSize']]) {
   $(id).addEventListener('change', event => {
     const mark = selected(), value = Number(event.target.value);
@@ -2565,10 +2600,27 @@ workspace.addEventListener('pointerup', endGesture);
 workspace.addEventListener('pointercancel', event => endGesture(event, true));
 workspace.addEventListener('lostpointercapture', event => endGesture(event, true));
 workspace.addEventListener('pointerleave', event => { if(event.pointerType!=='touch')clearTooltip();app.hoverPoint=null;app.snapPreview=null;paint(); });
-workspace.addEventListener('scroll',clearTooltip);
+workspace.addEventListener('scroll',()=>{
+ clearTooltip();
+ if(app.hoverPoint||app.snapPreview){app.hoverPoint=null;app.snapPreview=null;paint();}
+},{passive:true});
 document.addEventListener('pointerdown',event=>{if(event.target!==overlay)clearTooltip();},true);
 workspace.addEventListener('wheel', event => {
-  if (!app.viewport || app.busy || !event.ctrlKey) return;
+  if(!app.previewReady||app.busy)return;
+  if(!event.ctrlKey&&!event.metaKey){
+    if(!event.cancelable)return;
+    event.preventDefault();
+    const factor=event.deltaMode===1?18:event.deltaMode===2?workspace.clientHeight:1;
+    const horizontal=event.shiftKey&&!event.deltaX;
+    const dx=(horizontal?event.deltaY:event.deltaX)*factor;
+    const dy=(horizontal?0:event.deltaY)*factor;
+    const beforeX=workspace.scrollLeft,beforeY=workspace.scrollTop;
+    workspace.scrollBy({left:dx,top:dy,behavior:'instant'});
+    if(app.gesture?.type==='pan'){
+      app.gesture.scroll.x+=workspace.scrollLeft-beforeX;app.gesture.scroll.y+=workspace.scrollTop-beforeY;
+    }
+    return;
+  }
   event.preventDefault();
   changeScale(app.scale * Math.exp(clamp(-event.deltaY / 310, -.6, .6)), { x: event.clientX, y: event.clientY });
 }, { passive: false });

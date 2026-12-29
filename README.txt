@@ -1,4 +1,4 @@
-PLANTRACE 2.3 DRAFT & SECURE — Deployment and handling guide
+PLANTRACE 2.4 DRAFT & SECURE — Deployment and handling guide
 ===================================================
 
 IMPORTANT: Do not use confidential client data until your employer or the
@@ -8,14 +8,14 @@ private file server or an authenticated multi-user portal.
 
 INSTALL / UPDATE
 1. Export or otherwise back up existing projects before replacing the app.
-   Old .plantrace files and device copies are not encrypted. Handle them as
+   Legacy .plantrace files and pre-encryption device copies are unencrypted. Handle them as
    confidential and keep them in authorized storage; do not put them on GitHub.
 2. In the repository root, replace index.html, sw.js, manifest.webmanifest
    and README.txt. Keep the two icons, or replace them with the identical
    included icons. Only these app files belong in the public repository.
 3. Wait for the HTTPS deployment. Open the app in Safari while online.
    Close and reopen any old installed icon (twice if needed for the service
-   worker update). Ensure the title says PlanTrace 2.3 and status says
+   worker update). Ensure the title says PlanTrace 2.4 and status says
    Offline ready • encrypted saves. Avoid clearing site data until you have
    recovered/backed up any legacy device copy.
 4. Test opening a non-sensitive PDF, placing a mark, saving an encrypted backup
@@ -46,6 +46,17 @@ SECURE FILE WORKFLOW
   approved secure locations. Check device backup/sync settings.
 - Size limits: 64 MiB original PDF; 160 MiB encoded project. Large files can still
   exhaust mobile memory because rendering/encryption occur on the device.
+
+NEW IN 2.4 — SCROLLING AND ICON SIZE
+- Wheel scrolls vertically. Shift + wheel scrolls horizontally. Trackpads
+  support both axes. Ctrl + wheel zooms. Pan remains available.
+- Select a rack or endpoint and choose Icon size. Try Tiny (2) at 1136%.
+  Apply size to both types on page changes every rack and endpoint on the
+  current sheet. Undo reverses the batch. Label size stays independent.
+- New symbols start at 3. Existing projects keep their original sizes.
+  Use 2.4 across devices to preserve independent sizes when saving.
+- Simulated wheel, scrollbar guard, sizing and project data tests passed.
+  Verify scrolling and PDF output on your device before field use.
 
 NEW IN 2.3 — OBJECT LABELS AND CABLE JUNCTIONS
 - Object labels are hidden on the editor by default. In Select mode, hover
