@@ -1,5 +1,5 @@
 // This cache is restricted to the four application files in this installation.
-const BUILD = '2.4.1';
+const BUILD = '2.4.3';
 const scope = self.registration.scope;
 const prefix = 'plantrace-shell:' + scope + ':';
 const cacheName = prefix + BUILD;

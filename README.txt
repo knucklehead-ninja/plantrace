@@ -1,4 +1,13 @@
-PlanTrace 2.4.1
+PlanTrace 2.4.3 • Surface PDF compatibility
+This build adds a fallback for browsers missing Float16Array, Uint8Array.toHex and Math.sumPrecise. No change to project storage or encryption.
+For a local test, extract all files into a new folder and open index.html. Keep your previous version. Open the PDF using Open file.
+For installed apps, save an encrypted backup first. Update the app files at the same approved HTTPS location and reopen online. Check that the title reads 2.4.3. Never include project files in the deployment.
+
+PlanTrace 2.4.2 • Phone controls
+Back up your project with Save / share before updating. Replace the five app files together at the same private HTTPS address. Close and reopen PlanTrace and check the version. Keep existing website data.
+Tap Trunk or Branch beside Legend to begin a cable. You can also tap Trace branch route in the legend. Finish or cancel before switching. After finishing, tap either shortcut for another cable. The category field above Legend key still supports custom styles.
+
+PlanTrace 2.4.2
 Private development build • Windows and Surface
 
 Start locally
@@ -31,7 +40,7 @@ the same address. The local server and the direct file use different
 storage. Use Open file to move an encrypted project between them.
 No publishing or changes to an existing deployment are needed.
 
-Changes in 2.4.1
+Changes in 2.4.2
 
 - Type a zoom level from 25% through 2800% of the fitted page. Scrollbars
   no longer change the reference size for the zoom percentage.
